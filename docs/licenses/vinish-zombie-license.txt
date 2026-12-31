@@ -1,0 +1,6 @@
+Rotten Zombie 3D Model (zombie-rotten.glb, zombie-rotten-lod1.glb, zombie-rotten-lod2.glb)
+Author: Vinish.Dev
+Source: https://opengameart.org/content/zombie-character-model-rigged-and-animated
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Modifications: Decimated into 3 LODs (22,459 / 8,865 / 3,441 triangles), textures converted to 1024px WebP, and compressed with meshoptimizer (EXT_meshopt_compression).

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<link rel="icon" href="data:,">
+<title>Blood Sands • Colosseum Survival</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bootLoader"><div class="bootCard"><div class="bootTitle">BLOOD SANDS</div><div class="bootSub">Colosseum Survival • Loading…</div><div class="bootTrack"><div id="bootBar"></div></div><div id="bootText">Preparing arena…</div></div></div>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="swords" viewBox="0 0 24 24"><path d="M3 2l3.6 1 12 13-2.5 2.5-13-12L2 2zm11 18 6-6m-1.8 4.2L22 22M14.4 8.4L18 4l4-2-1 4-4.5 4.5M9.5 15 8 18l-2-2 2-2M4 14l6 6m-4-2-4 4"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M3.5 5L12 2l8.5 3v6q0 7-8.5 11Q3.5 18 3.5 11z"/><path fill="currentColor" stroke="none" d="M7 7l5-1.8v13Q7 15 7 11"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></symbol>
+<symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM17 10l5 5m0-5-5 5"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="contract" viewBox="0 0 24 24"><path d="M9 4v5H4m11-5v5h5M9 20v-5H4m11 5v-5h5"/></symbol>
+<symbol id="trophy" viewBox="0 0 24 24"><path d="M6 3h12q0 13-6 13T6 3M6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 4v4m-5 1h10"/></symbol>
+<symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7"/><path fill="currentColor" stroke="none" d="M12 7l3 5-3 5-3-5z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21L3 12C-3 4 8 0 12 7 16 0 27 4 21 12z"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M15 2L3 14h8L9 22l12-13h-8z"/></symbol>
+<symbol id="dash" viewBox="0 0 24 24"><path d="M5 5l7 7-7 7m8-14 7 7-7 7"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+</defs></svg>
+<main id="home">
+  <div class="stack">
+    <svg class="emblem" viewBox="-85 -38 170 76" fill="currentColor">
+      <g id="laurel"><path d="M5 35Q-47 26-44-26Q-44 24 5 32"/>
+      <path id="leaf" d="M-44-17q-6-10 2-20 3 8-2 20m1 10q3-13 11-15-2 9-11 15m0 1q-10-5-12-17 9 3 12 17"/>
+      <use href="#leaf" transform="rotate(-19 -1 -7) scale(.98)"/><use href="#leaf" transform="rotate(-37 -1 -7) scale(.95)"/><use href="#leaf" transform="rotate(-56 -1 -7) scale(.94)"/><use href="#leaf" transform="rotate(-75 -1 -7) scale(.92)"/></g>
+      <use href="#laurel" transform="scale(-1 1)"/>
+      <path d="M-22-7Q-20-27 0-27T22-7l-6-2Q13-21 0-21T-16-9ZM-14-6Q-13-19 0-19T14-6L0-1ZM-15-4l13 5 2 13 2-13 13-5-1 19-10 8 3-14 5-2V2L4 5l-4 15-4-15-8-3v5l5 2 3 14-10-8Z"/>
+    </svg>
+    <h1 aria-label="Blood Sands"><span>Blood</span><span>Sands</span></h1>
+    <div class="sub"><i></i>Survive 5 Waves • Slay the Executioner<i></i></div>
+    <nav>
+      <button data-act="start" class="red"><svg><use href="#swords"/></svg>Enter Arena</button>
+      <button data-act="shop"><svg><use href="#shield"/></svg>Armory</button>
+      <button data-act="help"><svg><use href="#book"/></svg>How to Play</button>
+      <button data-act="quality" id="homeQuality">Graphics: Auto</button>
+    </nav>
+  </div>
+  <footer><svg><use href="#trophy"/></svg>Best Score <b id="best">0</b><em></em><svg><use href="#coin"/></svg>Gold <b id="gold">0</b></footer>
+</main>
+<div id="arena" hidden><div id="fx"></div><div id="damage"></div><div id="bars" hidden><div id="location">Rome &nbsp; • &nbsp; AD 80</div><button data-act="skip">Skip <svg><use href="#dash"/></svg></button></div>
+<div id="hud" hidden>
+<div class="stats"><div class="health"><svg><use href="#heart"/></svg><span id="life"></span><div><i id="hp"></i></div></div><div class="rage"><svg><use href="#bolt"/></svg><div><i id="power"></i></div></div></div>
+<div class="scoreboard"><div id="wave"></div><b id="score"></b></div>
+<div id="bossbar" hidden><span id="bossname">Colosseum Executioner</span><div><i id="bosshp"></i></div></div>
+<div id="combo" hidden><b id="comboNum">2×</b><span>COMBO</span></div>
+<button id="weatherTag" data-act="weather" title="Cycle atmosphere (T)">Golden Hour</button>
+<div id="purse"><svg><use href="#coin"/></svg><span id="money"></span></div>
+<div class="controls"><span><kbd>WASD</kbd> Move</span><span><kbd>LMB/Space</kbd> Strike</span><span id="bashKey"><kbd>E</kbd> Bash</span><span id="blockKey"><kbd>RMB</kbd> Parry/Block</span><span id="dodge"><kbd>Shift</kbd> Dash</span><span id="fury"><kbd>Q</kbd> Fury</span><span><kbd>T</kbd> Weather</span><span><kbd>F</kbd> Film</span></div>
+<div class="touch"><div id="joystick"><i></i></div><button id="attack" class="round" aria-label="Strike"><svg><use href="#swords"/></svg></button><button class="round" id="blockBtn" aria-label="Block / Parry"><svg><use href="#shield"/></svg></button><button class="round" id="bashBtn" aria-label="Shield Bash">E</button><button class="round" id="roll" aria-label="Dash"><svg><use href="#dash"/></svg></button><button class="round" id="burst" aria-label="Fury"><svg><use href="#bolt"/></svg></button></div>
+<div id="announce"></div>
+</div></div>
+<div id="tools"><button class="round" id="sound" aria-label="Toggle sound" data-act="sound"><svg><use href="#speaker"/></svg></button><button class="round" id="full" aria-label="Toggle fullscreen" data-act="full"><svg><use href="#expand"/></svg></button><button class="round" id="pauseBtn" aria-label="Pause" data-act="pause" hidden><svg><use href="#pause"/></svg></button></div>
+<div id="overlay" hidden><section id="modal"></section></div>
+<script src="game.js" defer></script></body></html>

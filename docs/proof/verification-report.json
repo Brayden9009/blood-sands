@@ -1,0 +1,263 @@
+{
+  "generatedAt": "12/31/2026, 2:27:05 AM ET",
+  "status": "passed",
+  "finalBuild": {
+    "path": "/workspace/blood-sands-final/Blood Sands.html",
+    "md5": "a3736db3de8f9814e4732b95391f9baf",
+    "bytes": 12006554
+  },
+  "fallback": {
+    "path": "/workspace/blood-sands-final-backup-verified-0205/",
+    "md5": "a58b7a5e000036b42a32d63910bd4d93",
+    "bytes": 11951031
+  },
+  "testedVia": "file:///tmp/Downloads/Blood%20Sands.html",
+  "renderer": "Chrome headless, ANGLE SwiftShader (software rendering), 1366x768",
+  "performanceBeforeAfter": {
+    "low": {
+      "before": {
+        "calls": 266,
+        "triangles": 855252,
+        "avgFps": 0.89
+      },
+      "after": {
+        "calls": 138,
+        "triangles": 294774,
+        "avgFps": 2.43,
+        "low1Fps": 0.94,
+        "frames": 11
+      }
+    },
+    "medium": {
+      "before": {
+        "calls": 275,
+        "triangles": 990376,
+        "avgFps": 0.93
+      },
+      "after": {
+        "calls": 275,
+        "triangles": 990376,
+        "avgFps": 0.96,
+        "low1Fps": 0.29,
+        "frames": 5
+      }
+    },
+    "high": {
+      "before": {
+        "calls": 275,
+        "triangles": 1245172,
+        "avgFps": 0.65
+      },
+      "after": {
+        "calls": 275,
+        "triangles": 1245172,
+        "avgFps": 0.44,
+        "low1Fps": 0.23,
+        "frames": 2
+      }
+    }
+  },
+  "performanceNotes": [
+    "FPS samples are short (2 to 11 frames) and do not measure a real integrated GPU.",
+    "After switching quality later in a fight, Low measured 148 calls and 302,124 triangles. The initial Low measurement is under 300,000 triangles and under 200 calls.",
+    "Medium and High draw calls and triangles are unchanged."
+  ],
+  "changes": {
+    "lanternTransmission": "Lantern brass transmission forced a second scene render. Disabling transmission on Low only removed that pass. Medium and High retain it.",
+    "lowSimplification": "Meshopt simplification on Low: busts 5934 to 948 triangles, boulders 3966 to 634, lanterns 4316 to 769, lantern glass 924 to 322.",
+    "lowCrowd": "12 spectators on Low, previously 48.",
+    "lowZombies": "LOD2, locked ashen grey skin #6b6660.",
+    "lowGlow": "Exactly 6 torch halo sprites visible on Low.",
+    "bossBar": "Hidden during Waves I-IV; shown when the Wave V boss spawns. The Wave I brute remains a normal enemy."
+  },
+  "tests": {
+    "coldLoad": {
+      "titleMs": 736,
+      "errors": []
+    },
+    "wave1RealInput": {
+      "moved": true,
+      "delta": {
+        "dx": -0.28,
+        "dz": -2.78
+      },
+      "kills": 4,
+      "boss": {
+        "hidden": true,
+        "display": "none",
+        "wave": 1,
+        "brutes": 1
+      },
+      "errors": []
+    },
+    "deathAndRetry": {
+      "died": true,
+      "death": {
+        "hp": 0,
+        "text": "YOU FELL\nWAVE\nI\nSCORE\n0\nKILLS\n0\nFIGHT AGAIN\nARMORY\nMAIN MENU"
+      },
+      "retry": {
+        "phase": "fight",
+        "wave": 1,
+        "hp": 100
+      },
+      "errors": []
+    },
+    "bossBar": {
+      "wave1": {
+        "hidden": true,
+        "display": "none",
+        "wave": 1,
+        "brutes": 1
+      },
+      "wave5": {
+        "hidden": false,
+        "display": "flex",
+        "wave": 5,
+        "brutes": 1
+      }
+    },
+    "wave5BossAndVictory": {
+      "victoryReached": true,
+      "wave": 5,
+      "kills": 11,
+      "text": "VICTORY — CHAMPION OF ROME\n\nYou survived all 5 waves and slew the Colosseum Executioner! (+250 Gold Bonus)\n\nSCORE\n11,600\nKILLS\n11\nTIME\n0:23\nPLAY AGAIN\nCONTINUE ENDLESS MODE\nARMORY\nMAIN MENU",
+      "errors": []
+    },
+    "qualitySwitching": {
+      "high": {
+        "quality": "high",
+        "tier": "high",
+        "calls": 309,
+        "triangles": 1000498,
+        "lod": 0,
+        "bustTris": 5934,
+        "transmission": 1
+      },
+      "medium": {
+        "quality": "medium",
+        "tier": "medium",
+        "calls": 310,
+        "triangles": 935424,
+        "lod": 1,
+        "bustTris": 5934,
+        "transmission": 1
+      },
+      "low": {
+        "quality": "low",
+        "tier": "low",
+        "calls": 148,
+        "triangles": 302124,
+        "lod": 2,
+        "bustTris": 948,
+        "transmission": 0
+      }
+    },
+    "mobilePortrait": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "touchVisible": [
+        [
+          "joystick",
+          true
+        ],
+        [
+          "attack",
+          true
+        ],
+        [
+          "blockBtn",
+          true
+        ],
+        [
+          "bashBtn",
+          true
+        ],
+        [
+          "roll",
+          true
+        ],
+        [
+          "burst",
+          true
+        ]
+      ],
+      "errors": []
+    },
+    "mobileLandscape": {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "touchVisible": [
+        [
+          "joystick",
+          true
+        ],
+        [
+          "attack",
+          true
+        ],
+        [
+          "blockBtn",
+          true
+        ],
+        [
+          "bashBtn",
+          true
+        ],
+        [
+          "roll",
+          true
+        ],
+        [
+          "burst",
+          true
+        ]
+      ],
+      "errors": []
+    },
+    "noWebGL": {
+      "showedErrorModal": true,
+      "snippet": "3D GRAPHICS UNAVAILABLE\n\nWebGL is disabled or unavailable in this browser. Enable Hardware Acceleration in Chrome/Edge settings (chrome://settings/system) and reload.\n\nHow to fix in Chrome or Edge:\n1. Open chrome://setti"
+    },
+    "staticWebHttp": {
+      "ok": true,
+      "errors": [],
+      "reqFails": []
+    },
+    "titleAndAttackCapture": {
+      "errors": [],
+      "wave": 1,
+      "bossHidden": true
+    }
+  },
+  "failures": [],
+  "proofShotsRefreshed": {
+    "01-title.png": "Title screen, no boss bar.",
+    "02-gameplay-low.png": "Grey zombies, no Wave I boss bar, props intact.",
+    "03-attack.png": "Sword swing and damage number, grey zombies, no Wave I boss bar.",
+    "04-gameplay-high.png": "Grey zombies, no Wave I boss bar.",
+    "07-mobile-portrait.png": "All touch controls visible, grey zombies, no Wave I boss bar.",
+    "08-mobile-landscape.png": "All touch controls visible, grey zombies, no Wave I boss bar."
+  },
+  "previousVerification": {
+    "note": "Full playthrough of waves 1 and 2, Esc pause, death and victory were verified on the previous 02:05 ET build.",
+    "md5": "a58b7a5e000036b42a32d63910bd4d93",
+    "realInputWaves1to2": {
+      "passed": true,
+      "method": "Keyboard WASD steering and Space attacks, god mode on, SwiftShader.",
+      "wave1ClearedAtSec": 102,
+      "wave1Kills": 18,
+      "wave2HudAtSec": 128,
+      "wave2Hud": "Wave II / V",
+      "wave2ClearedAtSec": 261,
+      "wave2Kills": 36,
+      "errors": 0,
+      "note": "Earlier shorter runs stopped before the intermission and reported wave 2 not reached. This longer run confirmed Wave II / V."
+    },
+    "escPauseAndResume": true
+  }
+}

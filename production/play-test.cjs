@@ -1,8 +1,8 @@
 const {chromium}=require('playwright');
 // Plays the packed game start to finish with synthetic input: death, retry, 5 waves, victory, endless, pause, quality.
-// Usage: node production/play-test.cjs <low|medium|high>   (URL=... to test another build)
+// Usage: node production/play-test.cjs <low|medium|high>   (URL=... tests another build, CHROME=... picks the browser; otherwise run: npx playwright install chromium)
 (async()=>{const URL_=process.env.URL||require('node:url').pathToFileURL(require('node:path').resolve('Blood Sands.html')).href,tier=process.argv[2]||'low';
-const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1280,height:720}});const errs=[];p.setDefaultTimeout(15000);
+const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1280,height:720}});const errs=[];p.setDefaultTimeout(15000);
 p.on('console',m=>['error','warning'].includes(m.type())&&!/ReadPixels/.test(m.text())&&errs.push(m.text().slice(0,300)));p.on('pageerror',e=>errs.push('PAGE '+e.stack.slice(0,500)));p.on('requestfailed',r=>errs.push('REQ '+r.url().slice(0,80)));
 await p.addInitScript(t=>{if(!localStorage.getItem('bloodsands.v2'))localStorage.setItem('bloodsands.v2',JSON.stringify({quality:t,muted:true}))},tier);
 await p.goto(URL_);await p.click('[data-act=start]',{timeout:60000});await p.waitForFunction(()=>window.__bloodSands?.phase==='intro',null,{timeout:60000});

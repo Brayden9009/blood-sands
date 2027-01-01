@@ -1,6 +1,5 @@
-import { preloadTerrain } from './world';
-import { preloadGLBs } from './glb';
-import { createGame } from './game';
+import { loadAll } from './src/assets';
+import { createGame } from './src/game';
 import { unlock, soundOff, pauseMusic, song, note } from './audio';
 const $ = (id) => document.getElementById(id);
 const home = $('home'),
@@ -49,14 +48,15 @@ function setBootStatus(pct, msg) {
     setTimeout(() => { wrap.hidden = true; }, 320);
   }
 }
-setBootStatus(35, 'Loading 3D arena & models…');
-preloadGLBs((done, total) => {
-  const pct = 35 + Math.round((done / total) * 60);
-  setBootStatus(pct, done >= total ? 'Ready for the Colosseum' : 'Loading 3D models (' + done + '/' + total + ')…');
-}).then(() => setBootStatus(100, 'Ready'));
-setTimeout(() => setBootStatus(100, 'Ready'), 3500);
-if (window.requestIdleCallback) requestIdleCallback(preloadTerrain, { timeout: 900 });
-else setTimeout(preloadTerrain, 160);
+let assetsReady = false;
+setBootStatus(8, 'Loading the Colosseum…');
+const assetsJob = loadAll((done, total) => setBootStatus(8 + Math.round((done / total) * 90), 'Loading the Colosseum… ' + Math.round((done / total) * 100) + '%')).then(() => {
+  assetsReady = true;
+  setBootStatus(100, 'Ready');
+});
+assetsJob.catch((e) => { console.info(e); setBootStatus(100, ''); });
+// The menu is usable straight away; remaining assets keep loading behind it.
+setTimeout(() => { if (!assetsReady) $('bootLoader').hidden = true; }, 1500);
 const icon = (id) => '<svg><use href="#' + id + '"/></svg>';
 const button = (id, text, red = '') =>
   '<button class="' + red + '" data-act="' + id + '">' + text + '</button>';
@@ -84,9 +84,39 @@ let exporting = false,
   joyY = 0,
   pointer = false,
   rightHold = false,
+  lookId = null,
+  lookPX = 0,
+  lookPY = 0,
   keys = {};
 const touch = matchMedia('(pointer:coarse),(max-width:700px)');
+// Capturing is illegal while the pointer is locked, and events already arrive here then.
+function capture(el, e) {
+  if (document.pointerLockElement) return;
+  try { el.setPointerCapture(e.pointerId); } catch {}
+}
+let lookX = 0, lookY = 0;
+const canLock = !matchMedia('(pointer:coarse)').matches && 'requestPointerLock' in Element.prototype;
+function grab() {
+  const c = arena.querySelector('canvas');
+  if (!canLock || !c || document.pointerLockElement === c || screen !== 'game' || dialog) return;
+  try { c.requestPointerLock()?.catch?.((e) => { if (e?.name !== 'SecurityError' || !everLocked) freeLook = true; }); } catch { freeLook = true; }
+}
+let freeLook = false, everLocked = false; // freeLook: capture refused (embedded page, old browser), so steer with the visible cursor
+function release() {
+  if (document.pointerLockElement) document.exitPointerLock();
+}
+document.addEventListener('pointerlockerror', () => { if (!everLocked) freeLook = true; });
+document.addEventListener('pointerlockchange', () => {
+  if (document.pointerLockElement) { everLocked = true; freeLook = false; }
+  // Esc leaves mouse-look first in every browser, so treat that as the pause key too.
+  if (!document.pointerLockElement && screen === 'game' && !dialog && !document.hidden) open('pause');
+});
 const input = {
+  look() {
+    const v = [lookX, lookY];
+    lookX = lookY = 0;
+    return v;
+  },
   x: () => joyX + Number(!!(keys.KeyD || keys.ArrowRight)) - Number(!!(keys.KeyA || keys.ArrowLeft)),
   z: () => joyY + Number(!!(keys.KeyS || keys.ArrowDown)) - Number(!!(keys.KeyW || keys.ArrowUp)),
   get strike() {
@@ -99,7 +129,8 @@ const input = {
 function clear() {
   keys = {};
   pointer = rightHold = input.dash = input.fury = input.bash = input.tap = false;
-  joyX = joyY = 0;
+  joyX = joyY = lookX = lookY = 0;
+  lookId = null;
   $('joystick').firstChild.style.transform = '';
 }
 function say(line, small = '', ms = 2180) {
@@ -153,6 +184,7 @@ const events = {
     hud.hidden = false;
     hudUpdate();
     focusArena();
+    if (navigator.userActivation?.isActive) grab();
   },
   reward(score, combo, p) {
     let d = document.createElement('span');
@@ -226,16 +258,15 @@ function start(skip) {
   };
   if (!game) {
     starting = true;
-    const bl = $('bootLoader');
-    if (bl) {
-      bl.classList.remove('done');
-      bl.hidden = false;
-      const bt = $('bootText'), bb = $('bootBar');
-      if (bt) bt.textContent = 'Building Colosseum arena…';
-      if (bb) bb.style.width = '88%';
-    }
-    requestAnimationFrame(() => {
-      setTimeout(() => {
+    const bl = $('bootLoader'), bt = $('bootText');
+    bl.classList.remove('done');
+    bl.hidden = false;
+    if (assetsReady) { bt.textContent = 'Opening the gates…'; $('bootBar').style.width = '96%'; }
+    assetsJob
+      .then(() => new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 24))))
+      .then(() => {
+        bl.classList.remove('done');
+        bl.hidden = false;
         const canvas = document.createElement('canvas');
         canvas.tabIndex = 0;
         arena.prepend(canvas);
@@ -243,21 +274,23 @@ function start(skip) {
           game = createGame(canvas, events, save, input);
           window.__bloodSands = game;
         } catch (err) {
-          console.error(err);
           canvas.remove();
-          starting = false;
-          if (bl) bl.hidden = true;
-          open('error', err?.message || '');
-          return;
+          throw err;
         }
         finishStart();
-      }, 24);
-    });
+      })
+      .catch((err) => {
+        console.info(err);
+        starting = false;
+        bl.hidden = true;
+        open('error', err?.message || '');
+      });
     return;
   }
   finishStart();
 }
 function menu() {
+  release();
   game?.stop();
   song(null);
   clear();
@@ -274,6 +307,7 @@ function resume() {
   clear();
   pauseMusic(false);
   focusArena();
+  grab();
 }
 const upgrades = [
   ['blade', 'Gladius', 'swords', '+7 damage per strike', 60],
@@ -327,6 +361,7 @@ function buy(name) {
   open('shop');
 }
 function open(what, detail = '') {
+  release();
   document.body.classList.toggle('paused', what === 'pause');
   clear();
   pauseMusic(true);
@@ -345,6 +380,7 @@ function open(what, detail = '') {
     let rows = touch.matches
       ? [
           ['Move', 'Left stick'],
+          ['Look', 'Drag the screen'],
           ['Strike', 'Hold swords'],
           ['Dash', 'Double arrow'],
           ['Fury', 'Lightning'],
@@ -352,18 +388,19 @@ function open(what, detail = '') {
         ]
       : [
           ['Move', 'WASD / Arrows'],
+          ['Look', 'Mouse (click to capture)'],
           ['Strike', 'Hold LMB / Space'],
           ['Shield Bash', 'E (Shatters shields)'],
           ['Shield Block', 'Hold RMB / C'],
-          ['Dash', 'Shift'],
+          ['Dodge roll', 'Shift'],
           ['Fury Shockwave', 'Q'],
           ['Atmosphere', 'T (Golden / Dusk / Ash)'],
-          ['Film Look', 'F'],
+          ['Hide HUD', 'F'],
         ];
     html =
-      '<p>Stay alive as long as you can. Your sword targets the nearest enemy. Every third swing hits harder.</p>' +
+      '<p>Stay alive as long as you can. Your sword seeks the nearest enemy you face. Every third swing hits harder.</p>' +
       rows.map(([a, b]) => '<div class="row">' + a + '<kbd>' + b + '</kbd></div>').join('') +
-      '<p><b>Goal:</b> Survive 5 waves and defeat the Colosseum Executioner to win. Dash out of red attack rings and chain kills for up to 5× score.</p><p class="credits">3D Assets: Poly Haven (CC0), Grab3D (CC0), Rotten Zombie by Vinish.Dev (CC BY 4.0).</p><nav>' +
+      '<p><b>Goal:</b> Survive 5 waves and defeat the Colosseum Executioner to win. Roll clear of the Executioner’s red ground slam, and chain kills for up to 10× score.</p><p class="credits">Characters: MakeHuman community (CC0). Textures & sky: Poly Haven (CC0). Motion capture: mocap.cs.cmu.edu, funded by NSF EIA-0196217. Full licence list ships with the game.</p><nav>' +
       button('back', 'Got it', 'red') +
       '</nav>';
   }
@@ -375,7 +412,7 @@ function open(what, detail = '') {
       (screen === 'game' ? button('shop', icon('shield') + ' Armory') : '') +
       (screen === 'game' ? button('weather', 'Atmosphere: ' + (game?.state?.weather || 'Golden Hour')) : '') +
       button('quality', 'Graphics: ' + qualityLabel(game?.getQuality?.() || save.quality)) +
-      button('photo', 'Save 8K Frame') +
+      button('photo', 'Save 4K Photo') +
       button('help', 'How to Play') +
       button('menu', 'Main Menu') +
       '</nav>';
@@ -452,14 +489,14 @@ async function act(id) {
   switch (id) {
     case 'photo': {
       exporting = true;
-      modal.innerHTML = '<h2>Rendering 8K</h2><p>Preparing frame…</p>';
+      modal.innerHTML = '<h2>4K Photo</h2><p>Rendering…</p>';
       try {
-        await game.photo((i) => (modal.querySelector('p').textContent = 'Tile ' + i + ' of 16'));
+        await game.photo();
         open('pause');
       } catch (e) {
         console.warn(e);
         open('pause');
-        modal.insertAdjacentHTML('afterbegin', '<p>Insufficient resources for 8K capture.</p>');
+        modal.insertAdjacentHTML('afterbegin', '<p>This device could not render a 4K photo.</p>');
       } finally {
         exporting = false;
       }
@@ -557,7 +594,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (dialog) return;
   if (k === 'KeyM') act('sound');
-  if (k === 'KeyF') { window.bloodSandsFilmLook = !window.bloodSandsFilmLook; if (screen === 'game') say(window.bloodSandsFilmLook ? 'Film Look On' : 'Film Look Off', '', 950); }
+  if (k === 'KeyF') { document.body.classList.toggle('film'); }
   if (screen === 'intro' && (k === 'Space' || k === 'Enter')) act('skip');
   else if (screen === 'menu' && k === 'Enter') act('start');
   else if (screen === 'game') {
@@ -582,26 +619,48 @@ arena.addEventListener('pointerdown', (e) => {
   let id = e.target.closest('button')?.id;
   if (e.button === 2) {
     rightHold = true;
-    arena.setPointerCapture(e.pointerId);
+    capture(arena, e);
     input.blockId = e.pointerId;
   } else if (id === 'roll') input.dash = true;
   else if (id === 'burst') input.fury = true;
   else if (id === 'bashBtn') input.bash = true;
   else if (id === 'blockBtn') {
     rightHold = true;
-    arena.setPointerCapture(e.pointerId);
+    capture(arena, e);
     input.blockId = e.pointerId;
   }
-  else if (id === 'attack' || e.pointerType === 'mouse') {
+  else if (e.pointerType !== 'mouse' && id !== 'attack') {
+    if (e.target.closest('button')) return;
+    lookId = e.pointerId; // drag anywhere else to look around
+    lookPX = e.clientX;
+    lookPY = e.clientY;
+    capture(arena, e);
+  } else {
+    if (e.pointerType === 'mouse') grab();
     pointer = input.tap = true;
-    arena.setPointerCapture(e.pointerId);
+    capture(arena, e);
     input.attackId = e.pointerId;
+  }
+});
+arena.addEventListener('pointermove', (e) => {
+  if (dialog || screen !== 'game') return;
+  if (e.pointerType === 'mouse') {
+    if (document.pointerLockElement || freeLook || (e.buttons & 2)) {
+      lookX += Math.max(-120, Math.min(120, e.movementX)) * 0.0024;
+      lookY += Math.max(-120, Math.min(120, e.movementY)) * 0.0019;
+    }
+  } else if (e.pointerId === lookId) {
+    lookX += (e.clientX - lookPX) * 0.0062;
+    lookY += (e.clientY - lookPY) * 0.0042;
+    lookPX = e.clientX;
+    lookPY = e.clientY;
   }
 });
 for (let ev of ['pointerup', 'pointercancel', 'lostpointercapture'])
   arena.addEventListener(ev, (e) => {
     if (input.attackId === e.pointerId) pointer = false;
     if (input.blockId === e.pointerId) rightHold = false;
+    if (lookId === e.pointerId) lookId = null;
   });
 let stick = $('joystick');
 function joy(e) {
@@ -614,7 +673,7 @@ function joy(e) {
   stick.firstChild.style.transform = 'translate(' + joyX * 78 + '%,' + joyY * 78 + '%)';
 }
 stick.onpointerdown = (e) => {
-  stick.setPointerCapture(e.pointerId);
+  capture(stick, e);
   joy(e);
 };
 stick.onpointermove = (e) => {

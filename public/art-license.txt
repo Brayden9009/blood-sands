@@ -1,0 +1,12 @@
+Blood Sands - art, motion and lighting credits
+
+Characters: built from the MakeHuman / MPFB base mesh and community asset packs (CC0 1.0).
+  Skins: MakeHuman system skins; "Aksel" and "African middleage" skins by mindfront; Slavic skins by jartur69 (all CC0 1.0).
+  Armour, weapons, clothing, undead treatment and texture bakes: original to this project.
+Textures (Poly Haven, CC0 1.0): coast_sand_01, large_sandstone_blocks_01, grey_plaster_02, red_plaster_weathered,
+  medieval_wood, marble_rock_02, rust_coarse_01, brown_leather, rough_linen, brown_planks_03.
+Sky (Poly Haven, CC0 1.0): kloofendal_48d_partly_cloudy_puresky.
+Motion capture: The data used in this project was obtained from mocap.cs.cmu.edu.
+  The database was created with funding from NSF EIA-0196217.
+  (Free for any use; skeleton conversions from the codepawl/cmu-mocap-glb dataset.)
+Arena model, lightmaps, crowd sprites and shaders: original to this project.

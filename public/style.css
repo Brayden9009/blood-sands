@@ -835,3 +835,6 @@ body.paused .callout{animation-play-state:paused}
   #bossbar { top: calc(var(--edge) + 64px); width: min(280px, 44vw); }
   #announce { top: 38%; font-size: 20px; }
 }
+
+body.film #hud > *:not(#announce):not(.touch) { opacity: 0 !important; }
+#arena canvas { filter: none; }

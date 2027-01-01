@@ -4,7 +4,7 @@
   "description": "A 3D gladiator survival game in the Roman Colosseum",
   "main": "main.js",
   "scripts": {
-    "test": "npm run build && node check.cjs verify.cjs",
+    "test": "npm run build && node portable.cjs && node production/play-test.cjs low",
     "build": "esbuild main.js --bundle --minify --outfile=public/game.js",
     "start": "python3 -m http.server 3000 -b 0.0.0.0 -d public",
     "portable": "npm run build && node portable.cjs",
